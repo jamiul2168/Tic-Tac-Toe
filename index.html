@@ -78,6 +78,7 @@
             z-index: 50;
         }
 
+        /* --- MAIN APP --- */
         #app { width: 100%; max-width: 450px; padding: 20px; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
 
         .screen { display: none; width: 100%; animation: fadeUp 0.4s ease forwards; }
@@ -164,15 +165,38 @@
         }
         .social-link:hover { background: #1877F2; color: white; transform: translateY(-2px); }
 
-        /* Result Modal */
-        dialog { 
-            border: none; background: var(--surface); padding: 40px; 
-            border-radius: 24px; text-align: center; width: 90%; max-width: 350px; 
-            margin: auto; box-shadow: 0 30px 60px rgba(0,0,0,0.5); 
-            color: var(--text-main); 
-            z-index: 10000; /* Modal should be below canvas but above app */
+        /* --- CUSTOM MODAL OVERLAY (Fixed Z-Index Issue) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000; /* Lower than confetti (99999) */
+            opacity: 0; visibility: hidden;
+            transition: 0.3s ease;
         }
-        dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 9999; }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            width: 90%; max-width: 350px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        
+        .win-x { color: var(--accent-x); } .win-o { color: var(--accent-o); }
+        
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
     </style>
 </head>
 <body>
@@ -249,11 +273,14 @@
         </a>
     </footer>
 
-    <dialog id="result-modal">
-        <h2 id="winner-msg" style="font-size:2rem; margin-bottom:10px;">Winner!</h2>
-        <p style="color:var(--text-sub); margin-bottom:25px;">Well played!</p>
-        <button class="btn-start" onclick="closeModal()">Play Again</button>
-    </dialog>
+    <div id="result-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <div style="font-size:3.5rem; margin-bottom:15px; animation: bounce 1s infinite;">🏆</div>
+            <h2 id="winner-msg" style="font-size:2rem; margin-bottom:10px;">Winner!</h2>
+            <p style="color:var(--text-sub); margin-bottom:25px; font-weight:600;">Well played!</p>
+            <button class="btn-start" onclick="closeModal()">Play Again</button>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
@@ -390,8 +417,8 @@
         // --- AI LOGIC ---
         function aiMove() {
             let bestMove = -1;
-            bestMove = findStrategicMove('O'); // Try to win
-            if(bestMove === -1) bestMove = findStrategicMove('X'); // Block
+            bestMove = findStrategicMove('O');
+            if(bestMove === -1) bestMove = findStrategicMove('X');
             if(bestMove === -1) {
                 const available = state.board.map((v, i) => v === null ? i : null).filter(v => v !== null);
                 bestMove = available[Math.floor(Math.random() * available.length)];
@@ -437,7 +464,8 @@
 
         function endGame(result) {
             state.active = false;
-            const modal = document.getElementById('result-modal');
+            // Use Custom Overlay Class
+            document.getElementById('result-overlay').classList.add('show');
             const msg = document.getElementById('winner-msg');
 
             if (result === 'tie') {
@@ -451,35 +479,40 @@
                 scores[result]++;
                 document.getElementById(result === 'X' ? 'score-x' : 'score-o').innerText = scores[result];
                 
-                // Trigger Confetti only for winner
+                // Trigger Professional Confetti
                 triggerConfetti();
             }
-            setTimeout(() => modal.showModal(), 500);
         }
 
-        // --- Confetti Logic (Popup এর উপরে) ---
+        // --- PROFESSIONAL CONFETTI (High Z-Index) ---
         function triggerConfetti() {
-            var count = 200;
-            var defaults = {
-                origin: { y: 0.7 },
-                zIndex: 99999 // Important: Higher than modal
-            };
+            var duration = 3000;
+            var end = Date.now() + duration;
 
-            function fire(particleRatio, opts) {
-                confetti(Object.assign({}, defaults, opts, {
-                    particleCount: Math.floor(count * particleRatio)
-                }));
-            }
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    zIndex: 99999
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    zIndex: 99999
+                });
 
-            fire(0.25, { spread: 26, startVelocity: 55 });
-            fire(0.2, { spread: 60 });
-            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
-            fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
-            fire(0.1, { spread: 120, startVelocity: 45 });
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
         }
 
         function closeModal() {
-            document.getElementById('result-modal').close();
+            document.getElementById('result-overlay').classList.remove('show');
             restartGame();
         }
 
