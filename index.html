@@ -8,14 +8,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        /* --- CSS VARIABLES --- */
         :root {
             --primary: #4f46e5;
             --primary-hover: #4338ca;
             --accent-x: #e11d48;
             --accent-o: #059669;
-            
-            /* Light Mode */
             --bg-body: #f1f5f9;
             --surface: #ffffff;
             --surface-2: #e2e8f0;
@@ -25,7 +22,6 @@
             --shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
         }
 
-        /* Dark Mode */
         [data-theme="dark"] {
             --bg-body: #0f172a;
             --surface: #1e293b;
@@ -33,10 +29,20 @@
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
             --border: rgba(255,255,255,0.1);
-            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; transition: background 0.3s, color 0.3s, border-color 0.3s; }
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
 
         body {
             background-color: var(--bg-body);
@@ -45,158 +51,261 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            overflow-x: hidden;
-            position: relative;
         }
 
-        /* Confetti Canvas (Highest Z-Index) */
+        /* ── Confetti ── */
         #confetti-canvas {
-            position: fixed;
-            top: 0; left: 0;
+            position: fixed; top: 0; left: 0;
             width: 100%; height: 100%;
             pointer-events: none;
-            z-index: 99999; /* পপআপের উপরে থাকার জন্য */
+            z-index: 99999;
         }
 
-        /* Theme Toggle */
+        /* ── Theme Toggle ── */
         .theme-toggle {
-            position: absolute;
-            top: 20px;
-            right: 20px;
+            position: fixed;
+            top: 16px; right: 16px;
             background: var(--surface);
             border: 1px solid var(--border);
             color: var(--text-main);
-            width: 45px; height: 45px;
+            width: 44px; height: 44px;
             border-radius: 50%;
             cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow);
+            z-index: 200;
+        }
+
+        /* ── Layout ── */
+        #app {
+            width: 100%;
+            max-width: 460px;
+            padding: 16px;
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
-            box-shadow: var(--shadow);
-            z-index: 50;
+            /* extra top padding so content clears the fixed toggle btn */
+            padding-top: 72px;
         }
-
-        /* --- MAIN APP --- */
-        #app { width: 100%; max-width: 450px; padding: 20px; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
 
         .screen { display: none; width: 100%; animation: fadeUp 0.4s ease forwards; }
         .screen.active { display: block; }
 
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
 
-        /* Menu */
-        .title { 
-            text-align: center; font-size: 2.5rem; font-weight: 800; margin-bottom: 25px; 
-            background: linear-gradient(135deg, var(--primary), #8b5cf6); 
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        /* ── Menu ── */
+        .title {
+            text-align: center; font-size: 2.4rem; font-weight: 800; margin-bottom: 22px;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
 
         .card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 24px; padding: 30px;
+            border-radius: 24px; padding: 28px;
             box-shadow: var(--shadow);
         }
 
-        .label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-sub); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
+        .label {
+            display: block; font-size: 0.78rem; font-weight: 700;
+            color: var(--text-sub); text-transform: uppercase;
+            margin-bottom: 10px; letter-spacing: 0.5px;
+        }
 
         .segment-box {
-            display: flex; background: var(--surface-2); padding: 5px; border-radius: 14px; gap: 5px; margin-bottom: 25px;
+            display: flex; background: var(--surface-2);
+            padding: 5px; border-radius: 14px; gap: 5px; margin-bottom: 22px;
         }
         .segment-btn {
-            flex: 1; padding: 12px; border: none; background: transparent; color: var(--text-sub); font-weight: 600; border-radius: 10px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;
+            flex: 1; padding: 11px 6px; border: none; background: transparent;
+            color: var(--text-sub); font-weight: 600; border-radius: 10px;
+            cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            font-size: 0.9rem; white-space: nowrap;
         }
-        .segment-btn.active { background: var(--surface); color: var(--text-main); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .segment-btn.active {
+            background: var(--surface); color: var(--text-main);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
 
-        .input-group { margin-bottom: 25px; }
+        .input-group { margin-bottom: 22px; }
         .input-field {
-            width: 100%; padding: 14px; background: var(--surface-2); border: 2px solid transparent; border-radius: 12px; color: var(--text-main); font-weight: 600; outline: none; margin-bottom: 10px;
+            width: 100%; padding: 13px 14px;
+            background: var(--surface-2); border: 2px solid transparent;
+            border-radius: 12px; color: var(--text-main); font-weight: 600;
+            outline: none; margin-bottom: 10px; font-size: 0.95rem;
         }
         .input-field:focus { border-color: var(--primary); background: var(--surface); }
-        .hidden { display: none; }
+        .input-field:last-child { margin-bottom: 0; }
+        .hidden { display: none !important; }
 
         .btn-start {
-            width: 100%; padding: 18px; border: none; border-radius: 16px; background: var(--primary); color: white; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4); transition: transform 0.2s, background 0.2s;
+            width: 100%; padding: 17px; border: none; border-radius: 16px;
+            background: var(--primary); color: white;
+            font-size: 1.05rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(79,70,229,0.4);
+            transition: transform 0.2s, background 0.2s;
         }
-        .btn-start:hover { background: var(--primary-hover); }
+        .btn-start:hover  { background: var(--primary-hover); }
         .btn-start:active { transform: scale(0.98); }
 
-        /* Game Board */
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        
-        .turn-display { text-align: center; }
-        .turn-display h2 { font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 4px; transition: color 0.2s; }
-        .turn-display p { font-size: 0.85rem; color: var(--text-sub); font-weight: 600; }
+        /* ── Game Header ── */
+        .header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 18px;
+        }
 
-        .icon-btn { 
-            width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--border); 
-            background: var(--surface); color: var(--text-sub); font-size: 1.1rem; cursor: pointer; 
+        .turn-display { text-align: center; flex: 1; }
+        .turn-display h2 {
+            font-size: 1.25rem; font-weight: 800;
+            color: var(--text-main); margin-bottom: 3px; transition: color 0.2s;
+            /* prevent long names from breaking layout */
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            max-width: 200px; margin-left: auto; margin-right: auto;
+        }
+        .turn-display p { font-size: 0.82rem; color: var(--text-sub); font-weight: 600; }
+
+        .icon-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            border: 1px solid var(--border); background: var(--surface);
+            color: var(--text-sub); font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
         }
         .icon-btn:hover { color: var(--text-main); border-color: var(--text-sub); }
 
-        .grid { display: grid; gap: 10px; margin-bottom: 25px; margin-top: 10px;}
+        /* ── Board ── */
+        .grid {
+            display: grid;
+            /* gap scales with viewport so cells stay square on any screen */
+            gap: clamp(6px, 2vw, 10px);
+            margin-bottom: 18px;
+        }
+
         .cell {
-            aspect-ratio: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; font-size: 2.5rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 var(--surface-2); transition: transform 0.1s, box-shadow 0.1s, background 0.3s;
+            aspect-ratio: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;           /* ✅ icon never bleeds outside cell */
+            box-shadow: 0 4px 0 var(--surface-2);
+            transition: transform 0.1s, box-shadow 0.1s, background 0.3s;
+            /* font-size controlled per grid size below */
         }
         .cell:active { transform: translateY(4px); box-shadow: none; }
-        
         .cell.x { color: var(--accent-x); }
         .cell.o { color: var(--accent-o); }
         .cell.win { background: var(--surface-2); border-color: var(--text-main); }
 
-        .grid-3 { grid-template-columns: repeat(3, 1fr); } .grid-3 .cell { font-size: 2.8rem; }
-        .grid-4 { grid-template-columns: repeat(4, 1fr); } .grid-4 .cell { font-size: 2.2rem; }
-        .grid-5 { grid-template-columns: repeat(5, 1fr); } .grid-5 .cell { font-size: 1.6rem; }
+        /* ✅ clamp() keeps icons readable on all screen sizes */
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-3 .cell { font-size: clamp(1.4rem, 10vw, 2.8rem); border-radius: 16px; }
 
-        .score-footer { display: flex; justify-content: space-between; background: var(--surface); padding: 15px 20px; border-radius: 20px; border: 1px solid var(--border); }
-        .score-item { text-align: center; }
-        .score-item span { display: block; font-size: 0.75rem; color: var(--text-sub); font-weight: 700; margin-bottom: 3px; text-transform: uppercase; }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .grid-4 .cell { font-size: clamp(1rem, 6.5vw, 2.2rem); border-radius: 12px; }
+
+        .grid-5 { grid-template-columns: repeat(5, 1fr); }
+        .grid-5 .cell { font-size: clamp(0.75rem, 4.8vw, 1.6rem); border-radius: 10px; }
+
+        /* ✅ icon inside cell inherits font-size and won't overflow */
+        .cell i { line-height: 1; display: block; }
+
+        /* ── Score Footer ── */
+        .score-footer {
+            display: flex; justify-content: space-between;
+            background: var(--surface); padding: 14px 18px;
+            border-radius: 20px; border: 1px solid var(--border);
+            gap: 8px;
+        }
+        .score-item { text-align: center; min-width: 0; flex: 1; }
+        .score-item span {
+            display: block; font-size: 0.7rem; color: var(--text-sub);
+            font-weight: 700; margin-bottom: 3px; text-transform: uppercase;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
         .score-item strong { font-size: 1.2rem; color: var(--text-main); }
 
-        /* Developer Footer */
+        /* ── Developer Footer ── */
         .dev-footer {
-            width: 100%; text-align: center; padding: 20px; font-size: 0.9rem; color: var(--text-sub); background: transparent; margin-top: auto;
+            width: 100%; text-align: center;
+            padding: 18px 16px 24px;
+            font-size: 0.88rem; color: var(--text-sub);
         }
         .dev-name { font-weight: 700; color: var(--text-main); }
         .social-link {
-            display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; color: #1877F2; padding: 5px 15px; border-radius: 50px; background: rgba(24, 119, 242, 0.1); transition: 0.3s;
+            display: inline-flex; align-items: center; gap: 7px;
+            text-decoration: none; font-weight: 600; color: #1877F2;
+            padding: 5px 14px; border-radius: 50px;
+            background: rgba(24,119,242,0.1); transition: 0.3s; margin-top: 6px;
         }
         .social-link:hover { background: #1877F2; color: white; transform: translateY(-2px); }
 
-        /* --- CUSTOM MODAL OVERLAY (Fixed Z-Index Issue) --- */
+        /* ── Result Modal ── */
         .modal-overlay {
-            position: fixed;
-            top: 0; left: 0;
+            position: fixed; top: 0; left: 0;
             width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6);
+            background: rgba(0,0,0,0.55);
             backdrop-filter: blur(8px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 5000; /* Lower than confetti (99999) */
+            display: flex; align-items: center; justify-content: center;
+            z-index: 5000;
             opacity: 0; visibility: hidden;
-            transition: 0.3s ease;
+            transition: opacity 0.3s, visibility 0.3s;
         }
         .modal-overlay.show { opacity: 1; visibility: visible; }
 
         .modal-content {
             background: var(--surface);
-            padding: 40px;
-            border-radius: 24px;
-            text-align: center;
-            width: 90%; max-width: 350px;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
-            transform: scale(0.8);
-            transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            padding: 36px 32px;
+            border-radius: 24px; text-align: center;
+            width: 88%; max-width: 340px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            transform: scale(0.82);
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
         }
         .modal-overlay.show .modal-content { transform: scale(1); }
-        
-        .win-x { color: var(--accent-x); } .win-o { color: var(--accent-o); }
-        
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
+        .modal-emoji { font-size: 3.2rem; margin-bottom: 12px; display: block; }
+        .modal-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+        .modal-sub   { color: var(--text-sub); margin-bottom: 22px; font-weight: 600; font-size: 0.95rem; }
+
+        @keyframes bounce {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-10px); }
+        }
+        .bounce { animation: bounce 1s infinite; }
+
+        /* ── AI Thinking Indicator ── */
+        .thinking {
+            display: none; gap: 5px; align-items: center;
+            justify-content: center; margin-top: 4px;
+        }
+        .thinking.show { display: flex; }
+        .thinking span {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--text-sub);
+            animation: dot-pulse 1.2s infinite;
+        }
+        .thinking span:nth-child(2) { animation-delay: 0.2s; }
+        .thinking span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dot-pulse {
+            0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+            40%         { transform: scale(1);   opacity: 1; }
+        }
+
+        /* ── Responsive tweaks ── */
+        @media (max-width: 380px) {
+            #app { padding: 14px; padding-top: 68px; }
+            .card { padding: 22px 18px; }
+            .title { font-size: 2rem; }
+        }
     </style>
 </head>
 <body>
@@ -208,14 +317,20 @@
     </button>
 
     <div id="app">
+
+        <!-- ═══ MENU ═══ -->
         <div id="menu-screen" class="screen active">
             <h1 class="title">Tic Tac Toe</h1>
             <div class="card">
-                
+
                 <span class="label">Choose Mode</span>
-                <div class="segment-box">
-                    <button class="segment-btn active" onclick="setMode('ai', this)"><i class="fas fa-robot"></i> VS AI</button>
-                    <button class="segment-btn" onclick="setMode('pvp', this)"><i class="fas fa-user-friends"></i> 2 Players</button>
+                <div class="segment-box" id="mode-box">
+                    <button class="segment-btn active" onclick="setSegment('mode-box', this); setMode('ai')">
+                        <i class="fas fa-robot"></i> VS AI
+                    </button>
+                    <button class="segment-btn" onclick="setSegment('mode-box', this); setMode('pvp')">
+                        <i class="fas fa-user-friends"></i> 2 Players
+                    </button>
                 </div>
 
                 <div class="input-group">
@@ -225,26 +340,36 @@
                 </div>
 
                 <span class="label">Grid Size</span>
-                <div class="segment-box">
-                    <button class="segment-btn active" onclick="setSize(3, this)">3x3</button>
-                    <button class="segment-btn" onclick="setSize(4, this)">4x4</button>
-                    <button class="segment-btn" onclick="setSize(5, this)">5x5</button>
+                <div class="segment-box" id="size-box">
+                    <button class="segment-btn active" onclick="setSegment('size-box', this); setSize(3)">3×3</button>
+                    <button class="segment-btn" onclick="setSegment('size-box', this); setSize(4)">4×4</button>
+                    <button class="segment-btn" onclick="setSegment('size-box', this); setSize(5)">5×5</button>
                 </div>
 
-                <button class="btn-start" onclick="startGame()">Start Game</button>
+                <button class="btn-start" onclick="startGame()">
+                    <i class="fas fa-play" style="margin-right:8px"></i>Start Game
+                </button>
             </div>
         </div>
 
+        <!-- ═══ GAME ═══ -->
         <div id="game-screen" class="screen">
             <div class="header">
-                <button class="icon-btn" onclick="toMenu()"><i class="fas fa-arrow-left"></i></button>
-                
+                <button class="icon-btn" onclick="toMenu()" title="Back to menu">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+
                 <div class="turn-display">
                     <h2 id="turn-text">Player's Turn</h2>
                     <p id="turn-sub">Symbol: X</p>
+                    <div class="thinking" id="thinking-dots">
+                        <span></span><span></span><span></span>
+                    </div>
                 </div>
 
-                <button class="icon-btn" onclick="restartGame()"><i class="fas fa-redo"></i></button>
+                <button class="icon-btn" onclick="restartGame()" title="Restart">
+                    <i class="fas fa-redo"></i>
+                </button>
             </div>
 
             <div id="board" class="grid grid-3"></div>
@@ -264,8 +389,10 @@
                 </div>
             </div>
         </div>
+
     </div>
 
+    <!-- ═══ FOOTER ═══ -->
     <footer class="dev-footer">
         <p>Developed by <span class="dev-name">Jamiul Hasan</span></p>
         <a href="https://www.facebook.com/jamiul2168" target="_blank" class="social-link">
@@ -273,257 +400,306 @@
         </a>
     </footer>
 
+    <!-- ═══ RESULT MODAL ═══ -->
     <div id="result-overlay" class="modal-overlay">
         <div class="modal-content">
-            <div style="font-size:3.5rem; margin-bottom:15px; animation: bounce 1s infinite;">🏆</div>
-            <h2 id="winner-msg" style="font-size:2rem; margin-bottom:10px;">Winner!</h2>
-            <p style="color:var(--text-sub); margin-bottom:25px; font-weight:600;">Well played!</p>
-            <button class="btn-start" onclick="closeModal()">Play Again</button>
+            <span class="modal-emoji bounce" id="result-emoji">🏆</span>
+            <h2 class="modal-title" id="winner-msg">Winner!</h2>
+            <p class="modal-sub" id="winner-sub">Well played!</p>
+            <button class="btn-start" onclick="closeModal()">
+                <i class="fas fa-redo" style="margin-right:8px"></i>Play Again
+            </button>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <script>
-        // --- CONFIG & STATE ---
-        let config = { mode: 'ai', size: 3 };
-        let players = { X: 'Player 1', O: 'AI Bot' };
-        let scores = { X: 0, O: 0, D: 0 };
-        let state = { board: [], current: 'X', active: false };
+    // ════════════════════════════════════════
+    //  STATE
+    // ════════════════════════════════════════
+    let config  = { mode: 'ai', size: 3 };
+    let players = { X: 'You', O: 'AI Bot' };
+    let scores  = { X: 0, O: 0, D: 0 };
+    let state   = { board: [], current: 'X', active: false };
+    let aiTimer = null;
 
-        // --- THEME ---
-        function toggleTheme() {
-            const html = document.documentElement;
-            const icon = document.getElementById('theme-icon');
-            if (html.getAttribute('data-theme') === 'light') {
-                html.setAttribute('data-theme', 'dark');
-                icon.className = 'fas fa-sun';
-            } else {
-                html.setAttribute('data-theme', 'light');
-                icon.className = 'fas fa-moon';
-            }
+    // ════════════════════════════════════════
+    //  THEME
+    // ════════════════════════════════════════
+    function toggleTheme() {
+        const html = document.documentElement;
+        const icon = document.getElementById('theme-icon');
+        const isDark = html.getAttribute('data-theme') === 'dark';
+        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        icon.className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+    }
+
+    // ════════════════════════════════════════
+    //  MENU HELPERS
+    // ════════════════════════════════════════
+    function setSegment(boxId, btn) {
+        const box = document.getElementById(boxId);
+        [...box.children].forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function setMode(mode) {
+        config.mode = mode;
+        const p2 = document.getElementById('p2-input');
+        const p1 = document.getElementById('p1-input');
+        if (mode === 'ai') {
+            p2.classList.add('hidden');
+            p1.placeholder = 'Enter Your Name';
+        } else {
+            p2.classList.remove('hidden');
+            p1.placeholder = 'Player 1 Name';
+        }
+    }
+
+    function setSize(size) {
+        config.size = size;
+    }
+
+    // ════════════════════════════════════════
+    //  GAME START / RESTART
+    // ════════════════════════════════════════
+    function startGame() {
+        const p1Val = document.getElementById('p1-input').value.trim();
+        const p2Val = document.getElementById('p2-input').value.trim();
+
+        if (config.mode === 'ai') {
+            players.X = p1Val || 'You';
+            players.O = 'AI Bot';
+        } else {
+            players.X = p1Val || 'Player 1';
+            players.O = p2Val || 'Player 2';
         }
 
-        // --- MENU LOGIC ---
-        function setMode(mode, btn) {
-            config.mode = mode;
-            [...btn.parentElement.children].forEach(c => c.classList.remove('active'));
-            btn.classList.add('active');
+        document.getElementById('score-p1-name').textContent = players.X;
+        document.getElementById('score-p2-name').textContent = players.O;
+        scores = { X: 0, O: 0, D: 0 };
+        updateScoreUI();
 
-            const p2Input = document.getElementById('p2-input');
-            const p1Input = document.getElementById('p1-input');
-            
-            if (mode === 'ai') {
-                p2Input.classList.add('hidden');
-                p1Input.placeholder = "Enter Your Name";
-            } else {
-                p2Input.classList.remove('hidden');
-                p1Input.placeholder = "Player 1 Name";
-            }
+        show('game-screen');
+        restartGame();
+    }
+
+    function restartGame() {
+        clearTimeout(aiTimer);
+        state.board   = Array(config.size * config.size).fill(null);
+        state.active  = true;
+        state.current = 'X';
+
+        document.getElementById('board').style.pointerEvents = 'auto';
+        setThinking(false);
+        createBoard();
+        updateTurnUI();
+    }
+
+    function toMenu() {
+        clearTimeout(aiTimer);
+        show('menu-screen');
+    }
+
+    function show(id) {
+        ['menu-screen', 'game-screen'].forEach(s => {
+            const el = document.getElementById(s);
+            el.classList.remove('active');
+        });
+        document.getElementById(id).classList.add('active');
+    }
+
+    // ════════════════════════════════════════
+    //  BOARD RENDER
+    // ════════════════════════════════════════
+    function createBoard() {
+        const board = document.getElementById('board');
+        board.className = `grid grid-${config.size}`;
+        board.innerHTML = '';
+        state.board.forEach((_, i) => {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.setAttribute('data-index', i);
+            cell.onclick = () => handleMove(i);
+            board.appendChild(cell);
+        });
+    }
+
+    function renderCell(index, symbol) {
+        const cells = document.querySelectorAll('.cell');
+        const cell  = cells[index];
+        cell.classList.add(symbol.toLowerCase());
+        cell.innerHTML = symbol === 'X'
+            ? '<i class="fas fa-times" aria-hidden="true"></i>'
+            : '<i class="fas fa-circle" aria-hidden="true"></i>';
+    }
+
+    function highlightWin(winCells) {
+        const cells = document.querySelectorAll('.cell');
+        winCells.forEach(i => cells[i].classList.add('win'));
+    }
+
+    // ════════════════════════════════════════
+    //  TURN UI
+    // ════════════════════════════════════════
+    function updateTurnUI() {
+        const title = document.getElementById('turn-text');
+        const sub   = document.getElementById('turn-sub');
+        title.textContent = `${players[state.current]}'s Turn`;
+        title.style.color = state.current === 'X' ? 'var(--accent-x)' : 'var(--accent-o)';
+        sub.textContent   = `Symbol: ${state.current}`;
+    }
+
+    function setThinking(on) {
+        document.getElementById('thinking-dots').classList.toggle('show', on);
+    }
+
+    // ════════════════════════════════════════
+    //  GAMEPLAY
+    // ════════════════════════════════════════
+    function handleMove(index) {
+        if (!state.active || state.board[index]) return;
+        makeMove(index, state.current);
+
+        if (state.active && config.mode === 'ai' && state.current === 'O') {
+            document.getElementById('board').style.pointerEvents = 'none';
+            setThinking(true);
+            aiTimer = setTimeout(() => {
+                aiMove();
+                document.getElementById('board').style.pointerEvents = 'auto';
+                setThinking(false);
+            }, 650);
         }
+    }
 
-        function setSize(size, btn) {
-            config.size = size;
-            [...btn.parentElement.children].forEach(c => c.classList.remove('active'));
-            btn.classList.add('active');
-        }
+    function makeMove(index, symbol) {
+        state.board[index] = symbol;
+        renderCell(index, symbol);
 
-        // --- GAME START ---
-        function startGame() {
-            const p1Val = document.getElementById('p1-input').value.trim();
-            const p2Val = document.getElementById('p2-input').value.trim();
-
-            if (config.mode === 'ai') {
-                players.X = p1Val || "You";
-                players.O = "AI Bot";
-            } else {
-                players.X = p1Val || "Player 1";
-                players.O = p2Val || "Player 2";
-            }
-
-            document.getElementById('score-p1-name').innerText = players.X;
-            document.getElementById('score-p2-name').innerText = players.O;
-
-            document.getElementById('menu-screen').classList.remove('active');
-            document.getElementById('game-screen').classList.add('active');
-
-            restartGame();
-        }
-
-        function restartGame() {
-            state.board = Array(config.size * config.size).fill(null);
-            state.active = true;
-            state.current = 'X';
-            
-            createBoard();
+        const winLine = getWinLine(symbol);
+        if (winLine) {
+            highlightWin(winLine);
+            endGame(symbol);
+        } else if (!state.board.includes(null)) {
+            endGame('tie');
+        } else {
+            state.current = state.current === 'X' ? 'O' : 'X';
             updateTurnUI();
         }
+    }
 
-        function createBoard() {
-            const board = document.getElementById('board');
-            board.className = `grid grid-${config.size}`;
-            board.innerHTML = '';
-            
-            state.board.forEach((_, i) => {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.onclick = () => handleMove(i);
-                board.appendChild(cell);
-            });
-        }
-
-        function updateTurnUI() {
-            const title = document.getElementById('turn-text');
-            const sub = document.getElementById('turn-sub');
-            
-            title.innerText = `${players[state.current]}'s Turn`;
-            title.style.color = state.current === 'X' ? 'var(--accent-x)' : 'var(--accent-o)';
-            sub.innerText = `Symbol: ${state.current}`;
-        }
-
-        // --- GAMEPLAY ---
-        function handleMove(index) {
-            if (!state.active || state.board[index]) return;
-
-            makeMove(index, state.current);
-
-            if (state.active && config.mode === 'ai' && state.current === 'O') {
-                const boardEl = document.getElementById('board');
-                boardEl.style.pointerEvents = 'none'; 
-                setTimeout(() => {
-                    aiMove();
-                    boardEl.style.pointerEvents = 'auto'; 
-                }, 700);
-            }
-        }
-
-        function makeMove(index, symbol) {
-            state.board[index] = symbol;
-            
-            const cells = document.querySelectorAll('.cell');
-            cells[index].classList.add(symbol.toLowerCase());
-            cells[index].innerHTML = symbol === 'X' ? '<i class="fas fa-times"></i>' : '<i class="fas fa-circle"></i>';
-
-            if (checkWin(symbol)) {
-                endGame(symbol);
-            } else if (!state.board.includes(null)) {
-                endGame('tie');
-            } else {
-                state.current = state.current === 'X' ? 'O' : 'X';
-                updateTurnUI();
-            }
-        }
-
-        // --- AI LOGIC ---
-        function aiMove() {
-            let bestMove = -1;
-            bestMove = findStrategicMove('O');
-            if(bestMove === -1) bestMove = findStrategicMove('X');
-            if(bestMove === -1) {
-                const available = state.board.map((v, i) => v === null ? i : null).filter(v => v !== null);
-                bestMove = available[Math.floor(Math.random() * available.length)];
-            }
-            if(bestMove !== undefined) makeMove(bestMove, 'O');
-        }
-
-        function findStrategicMove(symbol) {
-            for(let i=0; i<state.board.length; i++) {
-                if(state.board[i] === null) {
-                    state.board[i] = symbol;
-                    if(checkWin(symbol)) {
-                        state.board[i] = null;
-                        return i;
-                    }
-                    state.board[i] = null;
-                }
-            }
-            return -1;
-        }
-
-        // --- WIN LOGIC ---
-        function checkWin(s) {
+    // ════════════════════════════════════════
+    //  AI
+    // ════════════════════════════════════════
+    function aiMove() {
+        if (!state.active) return;
+        let move = findStrategicMove('O');
+        if (move === -1) move = findStrategicMove('X');
+        if (move === -1) {
+            // Prefer center, then corners, then random
             const size = config.size;
-            const b = state.board;
-            const get = (r, c) => b[r*size+c];
-
-            for(let i=0; i<size; i++) {
-                let rWin = true, cWin = true;
-                for(let k=0; k<size; k++) {
-                    if(get(i, k) !== s) rWin = false;
-                    if(get(k, i) !== s) cWin = false;
-                }
-                if(rWin || cWin) return true;
-            }
-            let d1 = true, d2 = true;
-            for(let i=0; i<size; i++) {
-                if(get(i, i) !== s) d1 = false;
-                if(get(i, size-1-i) !== s) d2 = false;
-            }
-            return d1 || d2;
-        }
-
-        function endGame(result) {
-            state.active = false;
-            // Use Custom Overlay Class
-            document.getElementById('result-overlay').classList.add('show');
-            const msg = document.getElementById('winner-msg');
-
-            if (result === 'tie') {
-                msg.innerText = "It's a Draw!";
-                msg.style.color = "var(--text-main)";
-                scores.D++;
-                document.getElementById('score-d').innerText = scores.D;
-            } else {
-                msg.innerText = `${players[result]} Wins!`;
-                msg.style.color = result === 'X' ? 'var(--accent-x)' : 'var(--accent-o)';
-                scores[result]++;
-                document.getElementById(result === 'X' ? 'score-x' : 'score-o').innerText = scores[result];
-                
-                // Trigger Professional Confetti
-                triggerConfetti();
+            const center = Math.floor(size / 2) * size + Math.floor(size / 2);
+            const corners = [0, size-1, size*(size-1), size*size-1];
+            const preferred = [center, ...corners];
+            move = preferred.find(i => state.board[i] === null);
+            if (move === undefined) {
+                const avail = state.board.map((v,i) => v===null ? i : null).filter(v => v!==null);
+                move = avail[Math.floor(Math.random() * avail.length)];
             }
         }
+        if (move !== undefined && move !== -1) makeMove(move, 'O');
+    }
 
-        // --- PROFESSIONAL CONFETTI (High Z-Index) ---
-        function triggerConfetti() {
-            var duration = 3000;
-            var end = Date.now() + duration;
+    function findStrategicMove(symbol) {
+        for (let i = 0; i < state.board.length; i++) {
+            if (state.board[i] === null) {
+                state.board[i] = symbol;
+                const win = getWinLine(symbol);
+                state.board[i] = null;
+                if (win) return i;
+            }
+        }
+        return -1;
+    }
 
-            (function frame() {
-                confetti({
-                    particleCount: 5,
-                    angle: 60,
-                    spread: 55,
-                    origin: { x: 0 },
-                    zIndex: 99999
-                });
-                confetti({
-                    particleCount: 5,
-                    angle: 120,
-                    spread: 55,
-                    origin: { x: 1 },
-                    zIndex: 99999
-                });
+    // ════════════════════════════════════════
+    //  WIN DETECTION — returns winning indices or null
+    // ════════════════════════════════════════
+    function getWinLine(s) {
+        const n = config.size;
+        const b = state.board;
+        const get = (r, c) => b[r * n + c];
 
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                }
-            }());
+        for (let i = 0; i < n; i++) {
+            // Row
+            if (Array.from({length: n}, (_, k) => get(i, k)).every(v => v === s))
+                return Array.from({length: n}, (_, k) => i * n + k);
+            // Col
+            if (Array.from({length: n}, (_, k) => get(k, i)).every(v => v === s))
+                return Array.from({length: n}, (_, k) => k * n + i);
+        }
+        // Diag 1
+        if (Array.from({length: n}, (_, k) => get(k, k)).every(v => v === s))
+            return Array.from({length: n}, (_, k) => k * n + k);
+        // Diag 2
+        if (Array.from({length: n}, (_, k) => get(k, n-1-k)).every(v => v === s))
+            return Array.from({length: n}, (_, k) => k * n + (n-1-k));
+
+        return null;
+    }
+
+    // ════════════════════════════════════════
+    //  END GAME
+    // ════════════════════════════════════════
+    function endGame(result) {
+        state.active = false;
+        const overlay = document.getElementById('result-overlay');
+        const emoji   = document.getElementById('result-emoji');
+        const msg     = document.getElementById('winner-msg');
+        const sub     = document.getElementById('winner-sub');
+
+        if (result === 'tie') {
+            emoji.textContent    = '🤝';
+            msg.textContent      = "It's a Draw!";
+            msg.style.color      = 'var(--text-main)';
+            sub.textContent      = 'Nobody wins this round.';
+            scores.D++;
+        } else {
+            emoji.textContent    = '🏆';
+            msg.textContent      = `${players[result]} Wins!`;
+            msg.style.color      = result === 'X' ? 'var(--accent-x)' : 'var(--accent-o)';
+            sub.textContent      = 'Brilliant move! 🎉';
+            scores[result]++;
+            triggerConfetti();
         }
 
-        function closeModal() {
-            document.getElementById('result-overlay').classList.remove('show');
-            restartGame();
-        }
+        updateScoreUI();
+        setTimeout(() => overlay.classList.add('show'), 300);
+    }
 
-        function toMenu() {
-            document.getElementById('game-screen').classList.remove('active');
-            document.getElementById('menu-screen').classList.add('active');
-            scores = {X:0, O:0, D:0};
-            document.getElementById('score-x').innerText = 0;
-            document.getElementById('score-o').innerText = 0;
-            document.getElementById('score-d').innerText = 0;
-        }
+    function updateScoreUI() {
+        document.getElementById('score-x').textContent = scores.X;
+        document.getElementById('score-o').textContent = scores.O;
+        document.getElementById('score-d').textContent = scores.D;
+    }
+
+    function closeModal() {
+        document.getElementById('result-overlay').classList.remove('show');
+        restartGame();
+    }
+
+    // ════════════════════════════════════════
+    //  CONFETTI
+    // ════════════════════════════════════════
+    function triggerConfetti() {
+        const end = Date.now() + 2800;
+        (function frame() {
+            confetti({ particleCount: 5, angle: 60,  spread: 55, origin: {x: 0}, zIndex: 99999 });
+            confetti({ particleCount: 5, angle: 120, spread: 55, origin: {x: 1}, zIndex: 99999 });
+            if (Date.now() < end) requestAnimationFrame(frame);
+        })();
+    }
     </script>
 </body>
 </html>
